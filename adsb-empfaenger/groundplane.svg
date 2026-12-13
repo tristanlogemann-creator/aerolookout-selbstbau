@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="114mm" height="70mm" viewBox="0 0 1140 700" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#000">
+  <rect x="0" y="0" width="1140" height="700" fill="#fff"/>
   <title>Abbildung 10.1: Groundplane-Antenne für 1090 MHz, Maße in mm</title>
   <!-- scale: 1 mm = 3.6 units; 69 mm = 248 units; radial at 45 deg: dx = dy = 175 -->
   <defs>

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="114mm" height="64mm" viewBox="0 0 1140 640" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#000">
+  <rect x="0" y="0" width="1140" height="640" fill="#fff"/>
   <title>Abbildung 9.1: Verdrahtung GPS-Modul, ESP32-C3 SuperMini und Servokabel</title>
   <defs>
     <symbol id="masse" viewBox="-20 0 40 30"><line x1="0" y1="0" x2="0" y2="10" stroke="#000" stroke-width="3"/><line x1="-18" y1="10" x2="18" y2="10" stroke="#000" stroke-width="3"/><line x1="-11" y1="17" x2="11" y2="17" stroke="#000" stroke-width="3"/><line x1="-4" y1="24" x2="4" y2="24" stroke="#000" stroke-width="3"/></symbol>
