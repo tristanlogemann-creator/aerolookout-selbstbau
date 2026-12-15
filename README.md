@@ -6,7 +6,7 @@ Zwei kleine Geräte für den Modellflugplatz, mit fertigem Code und Schritt-für
 |---|---|---|
 | Wozu | hört Flugzeuge mit ADS-B direkt am Platz, auch ohne Internet | macht dein Modell in Remote-ID-Apps sichtbar |
 | Bauteile | Raspberry Pi, USB-Funkstick, Antenne | ESP32-C3-Board, kleines GPS-Modul |
-| Kosten (grob, Dezember 2026) | 90–200 € | 25–40 € |
+| Kosten (grob, Dezember 2026) | 90–200 € | 25–50 € |
 | Löten | nein (nur bei selbst gebauter Antenne) | ja, wenige Drähte |
 | Zeit | ein Nachmittag | ein Nachmittag |
 
@@ -24,14 +24,15 @@ funktionieren auch mit anderen Programmen.
 
 ## Was getestet ist und was nicht
 
-Stand 13.12.2026. Ich schreibe das offen dazu, damit du weißt, worauf du dich verlassen kannst.
+Stand 15.12.2026. Ich schreibe das offen dazu, damit du weißt, worauf du dich verlassen kannst.
 
 | Was | Wie getestet | Noch nicht getestet |
 |---|---|---|
 | Firmware Remote-ID-Sender | baut ohne Fehler für alle drei Boards; läuft auf dem PC mit simuliertem GPS, alle Nachrichten mit der offiziellen Open-Drone-ID-Bibliothek geprüft ([Test](rid-beacon/test)) | Reichweite und Dauerbetrieb auf echter Hardware |
 | `einrichten.sh`, `pruefen.sh` | kompletter Durchlauf auf Debian 12 und 13 (PC), Flugdaten mit simulierten ADS-B-Signalen | Raspberry Pi mit echtem Funkstick |
 
-Hast du etwas nachgebaut? Ein kurzer Bericht unter *Issues* hilft allen: Board, Stick, hat es funktioniert?
+Hast du etwas nachgebaut, oder klappt etwas nicht? Schreib unter *Issues* oder an **kontakt@aerolookout.com**: Board,
+Stick, was passiert ist. Das hilft allen.
 
 ## Dateien laden
 

@@ -15,7 +15,8 @@ else stick=0; schlecht "Kein SDR-Stick gefunden" "Stick und OTG-Adapter neu eins
 # 2. Reicht der Strom? Das Kommando gibt es nur auf dem Raspberry Pi.
 if command -v vcgencmd >/dev/null; then
   wert=$(vcgencmd get_throttled 2>/dev/null | cut -d= -f2)
-  if (( (${wert:-0} & 0x10001) == 0 )); then gut "Stromversorgung in Ordnung"
+  if ! [[ "$wert" =~ ^0x[0-9a-fA-F]+$ ]]; then hinweis "Stromversorgung laesst sich nicht abfragen"
+  elif (( (wert & 0x10001) == 0 )); then gut "Stromversorgung in Ordnung"
   else schlecht "Unterspannung gemeldet ($wert)" "Staerkeres Netzteil (5 V / 3 A), bessere Powerbank oder kuerzeres Kabel."; fi
 fi
 

@@ -45,9 +45,19 @@
 // that apply to Bluetooth LE in Europe (EN 300 328). Do not raise it.
 #define TX_POWER ESP_PWR_LVL_P6
 
-// Take-off point is fixed at the first good fix: at least this many satellites, HDOP below this.
+// Take-off point: at least this many satellites and HDOP below this, for HOME_SECONDS without a break while the
+// model stands still and the altitude stays within HOME_MAX_DRIFT_M of its average.
 #define HOME_MIN_SATS 6
 #define HOME_MAX_HDOP 2.5
-// Counts as "in the air" above this height over the take-off point or above this speed.
-#define AIR_HEIGHT_M 3.0
-#define AIR_SPEED_MS 2.0
+#define HOME_SECONDS 20
+#define HOME_MAX_SPEED_MS 1.5
+#define HOME_MAX_DRIFT_M 4.0
+// "In the air" after AIR_SECONDS above this height over the take-off point or above this speed. GPS altitude is
+// easily 5 to 10 m off, lower values report flights that never happened.
+#define AIR_HEIGHT_M 10.0
+#define AIR_SPEED_MS 3.0
+#define AIR_SECONDS 3
+// "On the ground" again after LAND_SECONDS below this height and below this speed.
+#define LAND_HEIGHT_M 6.0
+#define LAND_SPEED_MS 1.5
+#define LAND_SECONDS 10

@@ -41,12 +41,13 @@ static std::string coord(double v, bool lat) {
 static ODID_UAS_Data uas;
 static int count[6];
 // Runs the firmware for some seconds; fix = false sends NMEA without a position.
-static void run(int seconds, bool fix, double lat, double lon, double msl, double kt, double course, double climb = 0) {
+// noise = altitude jumps by this much up and down every second.
+static void run(int seconds, bool fix, double lat, double lon, double msl, double kt, double course, double climb = 0, double noise = 0) {
   for (int s = 0; s < seconds; s++, msl += climb) {
     const int t = simMs / 1000;
     char g[160], r[160];
     if (fix) {
-      snprintf(g, sizeof g, "GNGGA,1015%02d.00,%s,%s,1,09,1.10,%.1f,M,45.2,M,,", t % 60, coord(lat, true).c_str(), coord(lon, false).c_str(), msl);
+      snprintf(g, sizeof g, "GNGGA,1015%02d.00,%s,%s,1,09,1.10,%.1f,M,45.2,M,,", t % 60, coord(lat, true).c_str(), coord(lon, false).c_str(), msl + (s % 2 ? noise : -noise));
       snprintf(r, sizeof r, "GNRMC,1015%02d.00,A,%s,%s,%.1f,%.1f,150527,,,A", t % 60, coord(lat, true).c_str(), coord(lon, false).c_str(), kt, course);
     } else {
       snprintf(g, sizeof g, "GNGGA,,,,,,0,00,99.99,,,,,,");
@@ -81,7 +82,12 @@ int main() {
   check("Kennung", uas.BasicID[0].UASID, "ALK102F4A05613C");
 
   printf("--- am Boden\n");
-  run(10, true, 52.3105, 9.9640, 60, 0, 0);
+  run(10, true, 52.3105, 9.9640, 80, 0, 0, -2); // the altitude drifts right after the first fix
+  check("noch kein Startpunkt bei Drift", uas.Location.Status, ODID_STATUS_UNDECLARED, 0);
+  run(15, true, 52.3105, 9.9640, 60, 0, 0);
+  check("noch kein Startpunkt nach 15 s", uas.Location.Status, ODID_STATUS_UNDECLARED, 0);
+  run(40, true, 52.3105, 9.9640, 60, 0, 0, 0, 2);
+  run(2, true, 52.3105, 9.9640, 60, 0, 0);
   check("Status Boden", uas.Location.Status, ODID_STATUS_GROUND, 0);
   check("Breite", uas.Location.Latitude, 52.3105, 2e-7);
   check("Laenge", uas.Location.Longitude, 9.9640, 2e-7);
@@ -96,6 +102,14 @@ int main() {
   check("LED-Blitze: 0,2 s von 4 s an", on, 20, 2);
   onAir.clear();
 
+  printf("--- GPS-Rauschen am Boden\n");
+  for (int i = 0; i < 10; i++) {
+    run(5, true, 52.3105, 9.9640, 67, 1.0, 0, 0, 2);   // 5 to 9 m too high
+    run(2, true, 52.3105, 9.9640, 74, 1.0, 0);         // short peak of 14 m
+    check("bleibt am Boden", uas.Location.Status, ODID_STATUS_GROUND, 0);
+  }
+  run(6, true, 52.3105, 9.9640, 60, 0, 0);
+
   printf("--- im Flug\n");
   memset(count, 0, sizeof count);
   run(20, true, 52.3120, 9.9600, 75, 24.3, 359.7, 2);
@@ -108,6 +122,16 @@ int main() {
   check("Position je 20 s", count[1], 50, 1); // 2 per second, and the free operator slot as well
   check("Kennung je 20 s", count[0], 10, 1);
   check("System je 20 s", count[4], 10, 1);
+
+  printf("--- Schweben und Landung\n");
+  run(30, true, 52.3120, 9.9600, 70, 0, 0);
+  check("Schweben in 10 m bleibt Luft", uas.Location.Status, ODID_STATUS_AIRBORNE, 0);
+  run(8, true, 52.3105, 9.9640, 62, 0, 0);
+  check("8 s nach der Landung noch Luft", uas.Location.Status, ODID_STATUS_AIRBORNE, 0);
+  run(6, true, 52.3105, 9.9640, 62, 0, 0);
+  check("danach Boden", uas.Location.Status, ODID_STATUS_GROUND, 0);
+  run(5, true, 52.3105, 9.9640, 64, 10, 90);
+  check("flacher Start ueber die Geschwindigkeit", uas.Location.Status, ODID_STATUS_AIRBORNE, 0);
 
   printf("--- GPS-Ausfall\n");
   run(8, false, 0, 0, 0, 0, 0);

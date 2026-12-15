@@ -32,7 +32,7 @@ apt-get install -y -qq adduser curl wget ca-certificates usbutils binutils librt
 # RTL-SDR Blog V4 und V4L brauchen einen Treiber, der sie kennt (im Treiber steht ihr Name).
 schritt "2/5 Treiber pruefen"
 gesucht="Blog V4"
-if cat /sys/bus/usb/devices/*/product 2>/dev/null | grep -q "Blog V4L"; then
+if grep -qs "Blog V4L" /sys/bus/usb/devices/*/product; then
   gesucht="Blog V4L"
   echo "RTL-SDR Blog V4L erkannt."
 fi
@@ -55,6 +55,10 @@ else
   rm -rf "$bau"
   treiber_passt || fehler "Der neue Treiber passt nicht zum Stick ($gesucht)."
 fi
+
+# Der DVB-T-Treiber des Kernels wuerde den Stick belegen und kann beim V4/V4L Spannung auf die Antenne geben.
+mkdir -p /etc/modprobe.d
+printf 'blacklist dvb_usb_rtl28xxu\nblacklist rtl2832_sdr\nblacklist rtl2832\n' > /etc/modprobe.d/aerolookout-rtl-sdr.conf
 
 schritt "3/5 readsb und tar1090 installieren (dauert auf einem Pi Zero 2 W einige Minuten)"
 inst=$(mktemp)

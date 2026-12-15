@@ -29,7 +29,7 @@
   <!-- 5 V wire -->
   <line x1="260" y1="300" x2="640" y2="300" stroke="#000" stroke-width="6"/>
   <text x="560" y="290" text-anchor="middle" font-size="25">+5 V</text>
-  <circle cx="380" cy="300" r="9" fill="#000"/>
+  <circle cx="440" cy="300" r="9" fill="#000"/>
   <!-- GND stubs to ground symbols -->
   <line x1="260" y1="370" x2="300" y2="370" stroke="#000" stroke-width="4"/>
   <use href="#masse" x="280" y="370" width="40" height="30"/>
@@ -39,19 +39,21 @@
   <!-- servo plug -->
   <rect x="320" y="520" width="240" height="70" fill="#ececec" stroke="#000" stroke-width="3"/>
   <text x="440" y="625" text-anchor="middle" font-size="25">Servokabel vom Empfänger</text>
-  <line x1="380" y1="520" x2="380" y2="300" stroke="#000" stroke-width="6"/>
-  <text x="372" y="500" text-anchor="end" font-size="25">rot</text>
-  <line x1="440" y1="520" x2="440" y2="470" stroke="#000" stroke-width="4"/>
-  <use href="#masse" x="420" y="470" width="40" height="30"/>
-  <text x="440" y="555" text-anchor="middle" font-size="25">braun</text>
-  <line x1="500" y1="520" x2="500" y2="470" stroke="#000" stroke-width="3" stroke-dasharray="6 5"/>
-  <g stroke="#000" stroke-width="5"><line x1="486" y1="456" x2="514" y2="484"/><line x1="514" y1="456" x2="486" y2="484"/></g>
-  <text x="372" y="555" text-anchor="end" font-size="25"> </text>
+  <line x1="440" y1="520" x2="440" y2="300" stroke="#000" stroke-width="6"/>
+  <text x="440" y="555" text-anchor="middle" font-size="25">rot</text>
+  <line x1="360" y1="520" x2="360" y2="470" stroke="#000" stroke-width="4"/>
+  <use href="#masse" x="340" y="470" width="40" height="30"/>
+  <text x="368" y="555" text-anchor="middle" font-size="25">braun</text>
+  <line x1="520" y1="520" x2="520" y2="470" stroke="#000" stroke-width="3" stroke-dasharray="6 5"/>
+  <g stroke="#000" stroke-width="5"><line x1="506" y1="456" x2="534" y2="484"/><line x1="534" y1="456" x2="506" y2="484"/></g>
+  <text x="512" y="555" text-anchor="middle" font-size="25">gelb</text>
 
   <!-- legend -->
   <g font-size="25">
-    <text x="640" y="520" font-weight="bold">Gelb/orange (Signal):</text>
+    <text x="640" y="520" font-weight="bold">Gelb/orange/weiß (Signal):</text>
     <text x="640" y="550" font-weight="bold">nicht anschließen</text>
+    <text x="640" y="595">Es zählt die Beschriftung am Bauteil,</text>
+    <text x="640" y="625">nicht die Reihenfolge im Bild.</text>
     <use href="#masse" x="940" y="140" width="40" height="30"/>
     <text x="990" y="165">= Masse</text>
     <text x="940" y="205">(GND, alle</text>

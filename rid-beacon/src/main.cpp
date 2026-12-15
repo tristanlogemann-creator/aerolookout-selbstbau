@@ -27,6 +27,7 @@ static struct {
   float alt = 0;
 } home;
 
+static bool inAir = false;
 static uint8_t counters[6];
 static float vspeed = 0, lastAlt = NAN;
 static uint32_t lastAltMs = 0;
@@ -81,6 +82,40 @@ static bool fixOk() {
   return gps.location.isValid() && gps.location.age() < 3000 && gps.altitude.isValid();
 }
 
+// Take-off point: good reception for HOME_SECONDS without a break while the model stands still. The altitude of
+// small modules drifts a lot right after the first fix, so it is averaged and a drift starts the wait again.
+// Called once per GPS altitude.
+static void findHome(float alt) {
+  static uint32_t since = 0;
+  static double sum = 0;
+  static unsigned n = 0;
+  const bool good = gps.satellites.value() >= HOME_MIN_SATS && gps.hdop.isValid() && gps.hdop.hdop() < HOME_MAX_HDOP &&
+                    !(gps.speed.isValid() && gps.speed.mps() > HOME_MAX_SPEED_MS);
+  if (!good) { n = 0; return; }
+  if (n && fabs(alt - sum / n) > HOME_MAX_DRIFT_M) n = 0;
+  if (!n) { sum = 0; since = millis(); }
+  sum += alt; n++;
+  if (millis() - since < HOME_SECONDS * 1000UL) return;
+  home.set = true;
+  home.lat = gps.location.lat(); home.lon = gps.location.lng(); home.alt = sum / n;
+  Serial.printf("Startpunkt gesetzt: %.6f %.6f %.1f m\n", home.lat, home.lon, home.alt);
+}
+
+// "In the air" and "on the ground" only change after a few seconds, so GPS noise on the ground does not look
+// like a flight. Called once per GPS altitude.
+static void updateAir(float alt) {
+  static uint32_t since = 0;
+  static bool pending = false;
+  const float height = alt - home.alt;
+  const float speed = gps.speed.isValid() ? gps.speed.mps() : 0;
+  const bool change = inAir ? (height < LAND_HEIGHT_M && speed < LAND_SPEED_MS) : (height > AIR_HEIGHT_M || speed > AIR_SPEED_MS);
+  if (!change) { pending = false; return; }
+  if (!pending) { pending = true; since = millis(); }
+  if (millis() - since < (inAir ? LAND_SECONDS : AIR_SECONDS) * 1000UL) return;
+  inAir = !inAir;
+  pending = false;
+}
+
 static void buildLocation(uint8_t *m) {
   if (!fixOk()) {
     // No position yet: lat/lon 0 = "unknown"; the app lists the ID as "waiting for GPS".
@@ -91,9 +126,8 @@ static void buildLocation(uint8_t *m) {
   const float height = home.set ? alt - home.alt : 0;
   const float speed = gps.speed.isValid() ? gps.speed.mps() : 0;
   const float course = gps.course.isValid() ? gps.course.deg() : 0;
-  const bool air = home.set && (height > AIR_HEIGHT_M || speed > AIR_SPEED_MS);
   const int tenths = gps.time.isValid() ? (gps.time.minute() * 60 + gps.time.second()) * 10 + gps.time.centisecond() / 10 : -1;
-  rid_location(m, home.set ? (air ? RID_ST_AIRBORNE : RID_ST_GROUND) : RID_ST_UNDECLARED,
+  rid_location(m, home.set ? (inAir ? RID_ST_AIRBORNE : RID_ST_GROUND) : RID_ST_UNDECLARED,
                gps.location.lat(), gps.location.lng(), alt + geoidSep(), 1, height, home.set ? 1 : 0, course, speed, vspeed, tenths);
 }
 
@@ -118,18 +152,14 @@ void loop() {
   gpsPort();
   while (Serial1.available()) gps.encode(Serial1.read());
 
-  // Take-off point: the first good fix after switching on (the model stands on the ground then).
-  if (!home.set && fixOk() && gps.satellites.value() >= HOME_MIN_SATS && gps.hdop.isValid() && gps.hdop.hdop() < HOME_MAX_HDOP) {
-    home.set = true;
-    home.lat = gps.location.lat(); home.lon = gps.location.lng(); home.alt = gps.altitude.meters();
-    Serial.printf("Startpunkt gesetzt: %.6f %.6f %.1f m\n", home.lat, home.lon, home.alt);
-  }
-  // Vertical speed from the GPS altitude, smoothed.
+  // Once per GPS altitude: vertical speed (smoothed), take-off point, ground/air.
   if (fixOk() && gps.altitude.isUpdated()) {
     const float a = gps.altitude.meters();
     const uint32_t now = millis();
     if (!isnan(lastAlt) && now > lastAltMs) vspeed = 0.7f * vspeed + 0.3f * (a - lastAlt) * 1000.0f / (now - lastAltMs);
     lastAlt = a; lastAltMs = now;
+    if (home.set) updateAir(a);
+    else findHome(a);
   }
 
   // LED: blinks fast while searching for GPS, slowly once the take-off point is set.
@@ -160,7 +190,8 @@ void loop() {
   static uint32_t lastLog = 0;
   if (millis() - lastLog > 5000) {
     lastLog = millis();
-    Serial.printf("GPS: %s, %lu Zeichen, %u Satelliten, HDOP %.1f, Hoehe ueber Start %.1f m\n", fixOk() ? "Fix" : "kein Fix", (unsigned long)gps.charsProcessed(),
-                  (unsigned)gps.satellites.value(), gps.hdop.hdop(), home.set && fixOk() ? gps.altitude.meters() - home.alt : 0.0f);
+    Serial.printf("%s, GPS: %s, %lu Zeichen, %u Satelliten, HDOP %.1f, Hoehe ueber Start %.1f m%s\n", uasId, fixOk() ? "Fix" : "kein Fix", (unsigned long)gps.charsProcessed(),
+                  (unsigned)gps.satellites.value(), gps.hdop.hdop(), home.set && fixOk() ? gps.altitude.meters() - home.alt : 0.0f,
+                  inAir ? ", in der Luft" : "");
   }
 }

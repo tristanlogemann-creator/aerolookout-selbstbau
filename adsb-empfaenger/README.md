@@ -19,9 +19,13 @@ Er braucht dafür nach der Einrichtung **kein Internet**.
 Preise: grobe Richtwerte, Dezember 2026. Raspberry Pis sind 2026 wegen der Speicherpreise zeitweise deutlich teurer
 und schlecht lieferbar; ein gebrauchter Pi 3 oder 4 tut es genauso. Produktnamen sind Beispiele, keine Empfehlung.
 
-**Antenne selbst bauen** (statt kaufen): 1 SMA-Einbaubuchse mit vier Befestigungslöchern, 40 cm Kupferdraht 1–2 mm,
-Lötkolben. Fünf Stücke zu je 69 mm: eins senkrecht an den Mittelkontakt, vier an die Befestigungslöcher, um 45° nach
-unten gebogen. Dazu brauchst du ein SMA-Kabel von der Buchse zum Stick.
+**Antenne selbst bauen** (statt kaufen): 1 SMA-Einbaubuchse (**female**) mit vier Befestigungslöchern,
+40 cm Kupferdraht 1–2 mm und ein **SMA-Kabel Stecker auf Stecker** (male auf male, 50 Ω, 0,5–1 m, **nicht RP-SMA**),
+zusammen etwa 10–15 €. Fünf Stücke zu je 69 mm: eins senkrecht an den Mittelkontakt, vier an die Befestigungslöcher, um 45° nach
+unten gebogen. Der Messingflansch braucht viel Wärme: Lötkolben mit etwa 60 W und breiter Spitze.
+
+> **Feste Montage auf Dach oder Mast:** Antenne und Mast müssen fachgerecht geerdet werden. Lass das eine
+> Elektrofachkraft machen. Mobil aufgebaute Antennen bei Gewitter rechtzeitig abbauen.
 
 ![Maße der Groundplane-Antenne](groundplane.svg)
 
@@ -100,11 +104,22 @@ Bei `[FEHLT]` steht darunter, was zu tun ist. Die Karte siehst du im Browser unt
 ### 6. In AeroLookout eintragen
 
 **Pro → Eigener Empfänger**, dann die Adresse, die `pruefen.sh` am Ende ausgibt, zum Beispiel
-`http://192.168.43.50/tar1090/data/aircraft.json`. Auf **Testen** tippen.
+`http://192.168.43.50/tar1090/data/aircraft.json`. Auf **Testen** tippen. Probier zuerst
+`http://adsb.local/tar1090/data/aircraft.json`: Diese Adresse bleibt gleich, auch wenn sich die Nummer ändert. Nicht jedes
+Handy findet sie.
 
 ## Am Platz
 
-- **Handy-Hotspot:** Trag im Imager den Hotspot als WLAN ein. Ein weiteres WLAN fügst du später mit `sudo nmtui` hinzu.
+- **Handy-Hotspot:** Trag im Imager den Hotspot als WLAN ein. Beim iPhone *Kompatibilität maximieren* einschalten (2,4 GHz).
+  Ein weiteres WLAN fügst du später hinzu, auch wenn es gerade nicht in Reichweite ist:
+
+  ```
+  sudo nmcli connection add type wifi con-name hotspot ssid "NAME" \
+    wifi-sec.key-mgmt wpa-psk wifi-sec.psk "PASSWORT"
+  ```
+- **IP-Adresse am Hotspot:** Manche Handys zeigen sie unter „Verbundene Geräte“, iPhones nicht. Nach einem Neustart des
+  Handys kann sie sich ändern. Geht `adsb.local` nicht, hilft eine Netzwerk-Scanner-App. Am zuverlässigsten ist ein
+  kleiner Reise-Router, der dem Pi immer dieselbe Adresse gibt.
 - **Ausschalten:** erst `sudo poweroff`, dann den Strom trennen. Sonst kann die Speicherkarte Schaden nehmen.
 - **Verstärkung:** `readsb` stellt sie selbst ein. Von Hand: `sudo readsb-gain 43.9`, zurück mit `sudo readsb-gain auto`.
 - Mach den Pi **nicht** aus dem Internet erreichbar.
@@ -116,6 +131,7 @@ Bei `[FEHLT]` steht darunter, was zu tun ist. Die Karte siehst du im Browser unt
 | `adsb.local` nicht gefunden | gleiches WLAN? Ein paar Minuten warten. IP-Adresse aus dem Router oder Hotspot nehmen |
 | Kein SDR-Stick gefunden | richtige USB-Buchse, OTG-Adapter (nicht nur Ladekabel), anderer Stick-Steckplatz |
 | Stick erkannt, aber nie Flugzeuge | `sudo bash einrichten.sh BREITE LAENGE` **mit eingestecktem Stick** noch einmal starten: Es erkennt den V4L und baut den passenden Treiber |
+| rote LED neben der Antennenbuchse (V4/V4L) leuchtet | Auf der Antenne liegt Spannung. `einrichten.sh` noch einmal starten und den Pi neu starten; es sperrt den Kernel-Treiber, der sie einschaltet |
 | wenige Flugzeuge | Antenne höher und freier, kurzes Kabel, weg von Metall |
 | Unterspannung | Netzteil 5 V / 3 A, kurzes dickes Kabel |
 
